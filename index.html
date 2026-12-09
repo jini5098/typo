@@ -8183,8 +8183,8 @@ Object.assign(App, {
     if (!/^https?:$/.test(location.protocol)) return;
     const add = (rel, href, extra = {}) => { const l = document.createElement('link'); l.rel = rel; l.href = href; Object.assign(l, extra); document.head.appendChild(l); };
     add('manifest', 'manifest.webmanifest');
-    add('apple-touch-icon', 'icons/apple-touch-icon.png');
-    add('icon', 'icons/icon-32.png', { type: 'image/png', sizes: '32x32' });
+    add('apple-touch-icon', 'apple-touch-icon.png');
+    add('icon', 'icon-32.png', { type: 'image/png', sizes: '32x32' });
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
     window.addEventListener('beforeinstallprompt', e => {
       e.preventDefault(); this._installEvt = e;
