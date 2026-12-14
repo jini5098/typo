@@ -42,7 +42,7 @@ button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* 상단 막대 */
-.top{height:56px;display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+.top{height:56px;display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap;min-width:0}
 .brand{display:flex;align-items:baseline;gap:8px;margin-right:6px}
 .brand-mark{display:inline-block;width:32px;height:32px;align-self:center;background:var(--logo) center/contain no-repeat}
 .brand-name{font-weight:700;font-size:15px;white-space:nowrap}
@@ -214,7 +214,7 @@ dialog::backdrop{background:rgba(20,24,40,.45)}
 .blocklyText{font-family:"Nanum Gothic","IBM Plex Sans KR",sans-serif!important}
 
 /* ===== 화면 전환 ===== */
-.screen{display:none;height:100vh;flex-direction:column}
+.screen{display:none;height:100vh;flex-direction:column;overflow-x:hidden}
 body[data-screen=auth] #authScreen,body[data-screen=home] #homeScreen,body[data-screen=editor] #editorScreen,body[data-screen=admin] #adminScreen{display:flex}
 body:not(.is-admin) .admin-only{display:none}
 .user-chip{display:flex;align-items:center;gap:6px;padding:4px 6px 4px 10px;border:1px solid var(--line);border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
@@ -232,7 +232,11 @@ body:not(.is-admin) .admin-only{display:none}
 .hero-type span:nth-child(1){transform:rotate(-6deg) translateY(6px);color:#ffd43b;text-shadow:0 0 26px rgba(255,212,59,.6)}
 .hero-type span:nth-child(3){transform:rotate(5deg) translateY(-8px);color:#ff6b8b;text-shadow:0 0 26px rgba(255,107,139,.6)}
 .hero-sub{font-size:18px;line-height:1.6;color:#c9cfee;margin:18px 0 14px}
-.auth-card{background:#fff;color:var(--ink);border-radius:18px;padding:22px 22px 16px;box-shadow:0 30px 70px rgba(0,0,0,.35)}
+.auth-card{background:#fff;color:var(--ink);border-radius:18px;padding:22px 22px 16px;box-shadow:0 30px 70px rgba(0,0,0,.35);min-width:0;box-sizing:border-box}
+.guest-sep{display:flex;align-items:center;gap:10px;margin:12px 0 8px;color:var(--muted);font-size:12px}
+.guest-sep::before,.guest-sep::after{content:"";flex:1;height:1px;background:var(--line)}
+.btn.guest-btn{width:100%;background:#f3f0ff;color:#5f3dc4;border:1px solid #d0bfff;font-weight:700}
+.btn.guest-btn:hover{background:#e5dbff}
 .auth-tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:12px;padding:4px;margin-bottom:16px}
 .auth-tabs button{border:0;background:none;padding:9px;border-radius:9px;font-weight:700;cursor:pointer;color:var(--muted)}
 .auth-tabs button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
@@ -347,12 +351,12 @@ body:not(.tab-blocks) #btnUndo,body:not(.tab-blocks) #btnRedo,body:not(.tab-bloc
 @media (max-width:860px){.auth-wrap{grid-template-columns:1fr}.hero-type{font-size:72px}.look{grid-template-columns:1fr}.look-side{position:static}.admin-grid{grid-template-columns:1fr}}
 @media (max-width:560px){
   #authScreen{align-items:flex-start}
-  .auth-wrap{grid-template-columns:1fr;gap:14px;width:100%;max-width:100%;padding:20px 14px 34px}
-  .auth-hero{text-align:center}
+  .auth-wrap{grid-template-columns:1fr;gap:14px;width:100%;max-width:100%;padding:20px 14px 34px;box-sizing:border-box}
+  .auth-hero{text-align:center;min-width:0}
   .hero-logo{width:52px;height:52px;margin:0 auto 8px}
   .hero-type{font-size:clamp(40px,13vw,58px);font-weight:800;justify-content:center;gap:4px}
   .hero-sub{font-size:14px;line-height:1.55;margin:12px 0 0}
-  .auth-card{padding:18px 15px 14px;border-radius:16px}
+  .auth-card{padding:18px 15px 14px;border-radius:16px;width:100%;min-width:0;box-sizing:border-box}
   .auth-form .f input{font-size:16px;padding:12px}
   .btn.big{padding:13px;font-size:16px}
   .auth-tabs button{padding:11px;font-size:15px}
@@ -640,6 +644,8 @@ code.exid{font-size:13px;font-weight:700;color:var(--ink);background:var(--soft)
         <label class="chk agree"><input type="checkbox" id="suAgree" required><span><a href="#" data-about="terms">이용약관</a>을 읽었고 동의해요 (자작 발언 금지 포함)</span></label>
         <button class="btn primary big" type="submit">가입하기</button>
       </form>
+      <div class="guest-sep">또는</div>
+      <button class="btn big guest-btn" id="guestDemoBtn" type="button">✨ 로그인 없이 예제로 바로 체험하기</button>
       <p id="authMsg" class="auth-msg" role="alert"></p>
       <p class="auth-links"><a href="#" id="forgotLink">비밀번호를 잊었어요</a></p>
       <p id="authNotice" class="auth-notice"></p>
@@ -5449,6 +5455,7 @@ const App = {
   async goHome() {
     this.stopRun();
     if (this.project) { this.captureBlocks(); await this.flushSave(); this.saveHistory && this.saveHistory(true); }
+    if (this.user && this.user.guest) { this.project = null; this.user = null; this.show('auth'); return; }
     await this.renderHome();
     this.show('home');
   },
@@ -6010,6 +6017,11 @@ const App = {
   async flushSave() {
     clearTimeout(this._as);
     if (!this.project || !this.user) return;
+    if (this.user.guest) {
+      try { localStorage.setItem('typo_guest_proj', JSON.stringify(this.project)); } catch {}
+      document.getElementById('saveState').textContent = '체험 중 (로컬 저장)';
+      return;
+    }
     try {
       const snap = JSON.parse(JSON.stringify(this.project)), th = this.thumb();
       this._saving = (this._saving || Promise.resolve()).then(() => Accounts.saveProject(this.user.key, snap, th));
@@ -6304,6 +6316,11 @@ const App = {
     }));
     $('loginForm').onsubmit = e => this.onLogin(e);
     $('signupForm').onsubmit = e => this.onSignup(e);
+    if ($('guestDemoBtn')) $('guestDemoBtn').onclick = () => {
+      this.user = { key: 'guest', id: 'guest', nick: '체험 사용자', tier: 'normal', guest: true, admin: false };
+      this.openProject(this.demoProject());
+      this.toast('로그인 없이 체험 모드로 열었어요! (저장하려면 로그인하세요)');
+    };
     $('diagBtn').onclick = e => { e.preventDefault(); this.runDiagnose(); };
     $('authMsg').onclick = e => { if (e.target.classList.contains('diag-link')) { e.preventDefault(); this.runDiagnose(); } };
     $('adminLink').onclick = e => { e.preventDefault(); document.querySelector('[data-auth=login]').click(); $('liId').value = ADMIN_ID; $('liPw').focus(); };
