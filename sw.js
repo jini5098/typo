@@ -2,8 +2,8 @@
    · 사이트 파일: 인터넷이 되면 항상 새 파일, 안 되면 저장해 둔 파일 (업데이트가 바로 보이게)
    · Blockly·웹폰트: 한 번 받으면 저장해 두고 씀
    · Supabase(로그인·작품 저장)와 그림 검색은 저장하지 않음 */
-const CACHE = 'typo-studio-3.2.1';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-32.png'];
+const CACHE = 'typo-studio-3.2.2';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './icon-maskable-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
