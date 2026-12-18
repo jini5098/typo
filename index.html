@@ -42,7 +42,15 @@ button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* 상단 막대 */
-.top{height:56px;display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap;min-width:0}
+.top{min-height:56px;height:auto;display:flex;align-items:center;gap:8px;padding:6px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap;min-width:0;position:relative;z-index:20}
+@media (min-width:761px) and (max-width:1440px){
+  #editorScreen .top{gap:5px;padding:6px 10px}
+  #editorScreen .proj-name{width:128px}
+  #editorScreen .ver-chip{display:none}
+  #editorScreen .run{margin-left:2px;gap:4px}
+  #editorScreen .top .btn{padding:6px 9px;font-size:12.5px}
+  #editorScreen .speed{padding:5px 6px;font-size:12px}
+}
 .brand{display:flex;align-items:baseline;gap:8px;margin-right:6px}
 .brand-mark{display:inline-block;width:32px;height:32px;align-self:center;background:var(--logo) center/contain no-repeat}
 .brand-name{font-weight:700;font-size:15px;white-space:nowrap}
@@ -6318,8 +6326,16 @@ const App = {
     $('signupForm').onsubmit = e => this.onSignup(e);
     if ($('guestDemoBtn')) $('guestDemoBtn').onclick = () => {
       this.user = { key: 'guest', id: 'guest', nick: '체험 사용자', tier: 'normal', guest: true, admin: false };
-      this.openProject(this.demoProject());
-      this.toast('로그인 없이 체험 모드로 열었어요! (저장하려면 로그인하세요)');
+      let saved = null;
+      try {
+        const raw = localStorage.getItem('typo_guest_proj');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.objects) && parsed.objects.length) saved = parsed;
+        }
+      } catch {}
+      this.openProject(saved || this.demoProject());
+      this.toast(saved ? '이전 체험 작업을 이어서 열었어요! (이 브라우저에 자동 저장)' : '체험 모드로 열었어요! (이 브라우저에 자동 저장 · 엔트리 파일 내보내기 가능)');
     };
     $('diagBtn').onclick = e => { e.preventDefault(); this.runDiagnose(); };
     $('authMsg').onclick = e => { if (e.target.classList.contains('diag-link')) { e.preventDefault(); this.runDiagnose(); } };
@@ -6877,7 +6893,7 @@ Object.assign(App, {
     box.hidden = false;
     box.querySelector('.tutor-ring').style.cssText = `left:${r.left - 6}px;top:${r.top - 6}px;width:${r.width + 12}px;height:${Math.min(r.height, innerHeight - 40) + 12}px`;
     const card = box.querySelector('.tutor-card');
-    card.querySelector('p').textContent = text;
+    card.querySelector('p').textContent = (i === 0 && innerWidth <= 760) ? '① 여기에 글상자·도형·이미지를 추가해요. 하나를 고른 뒤 아래 "블록" 탭을 눌러 보세요.' : text;
     card.querySelector('[data-tut=next]').textContent = i === steps.length - 1 ? '시작하기' : '다음';
     const below = r.bottom + 180 < innerHeight;
     card.style.left = Math.min(innerWidth - 340, Math.max(12, r.left)) + 'px';
